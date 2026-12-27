@@ -84,18 +84,15 @@ export async function GET(request) {
       await users.updateOne(
         { googleId: user.id },
         {
-          $setOnInsert: {
+          $set: {
             googleId: user.id,
             email: user.email,
             name: user.name,
             picture: user.picture,
-            createdAt: new Date(),
-          },
-          $set: {
             lastLogin: new Date(),
-            email: user.email,
-            name: user.name,
-            picture: user.picture,
+          },
+          $setOnInsert: {
+            createdAt: new Date(),
           },
         },
         { upsert: true }
