@@ -114,7 +114,7 @@ export default function DashboardPage() {
                   Create post
                 </Link>
                 <Link
-                  href="/profile"
+                  href={`/profile?email=${encodeURIComponent(user.email)}`}
                   className="flex items-center gap-3 rounded-xl bg-card p-3 text-sm font-medium border border-border hover:bg-muted/50 transition-colors"
                 >
                   <span className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center text-accent">👤</span>
