@@ -74,19 +74,22 @@ export default function Home() {
           </div>
           <div className="grid md:grid-cols-3 gap-8">
             <FeatureCard
-              icon="👥"
-              title="Class groups"
-              description="Connect with your year, your shift, and your subject groups. Never miss an exam deadline again."
+              href="/page1"
+              icon="📝"
+              title="Primeri rokova i kolokvijuma"
+              description="Primjeri ispitnih rokova i kolokvijuma za sve predmete."
             />
             <FeatureCard
-              icon="⚙️"
-              title="Project teams"
-              description="Find teammates for your Zavrsni rad, build project portfolios, and showcase your work."
+              href="/page2"
+              icon="❓"
+              title="Sta pita na usmenom?"
+              description="Najčešća pitanja sa usmenih ispita."
             />
             <FeatureCard
-              icon="💼"
-              title="Career connections"
-              description="Connect with alumni working at FCA, Mihajlovac, Gorenje, and top engineering firms worldwide."
+              href="/page3"
+              icon="📚"
+              title="Gradivo"
+              description="Nastavno gradivo, skripte i materijali."
             />
           </div>
         </div>
@@ -161,14 +164,14 @@ export default function Home() {
   );
 }
 
-function FeatureCard({ icon, title, description }) {
+function FeatureCard({ href, icon, title, description }) {
   return (
-    <div className="rounded-xl border border-border bg-background p-8 hover:border-blue-200 transition-colors">
+    <Link href={href} className="rounded-xl border border-border bg-background p-8 hover:border-blue-200 transition-colors block">
       <div className="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-2xl mb-6">
         {icon}
       </div>
       <h3 className="text-xl font-bold mb-3">{title}</h3>
       <p className="text-muted-foreground leading-relaxed">{description}</p>
-    </div>
+    </Link>
   );
 }
