@@ -95,15 +95,17 @@ export default function Page1() {
         {posts.map((p) => (
           <div key={p._id} className="border rounded p-4">
             {p.text && <p>{p.text}</p>}
-            {p.images?.map((img, i) => (
-              <img
-                key={i}
-                src={img}
-                alt="post"
-                className="mt-2 h-20 w-20 object-cover rounded cursor-pointer"
-                onClick={() => setLightbox({ open: true, images: p.images, index: i })}
-              />
-            ))}
+            <div className="flex gap-2 mt-2 flex-wrap">
+              {p.images?.map((img, i) => (
+                <img
+                  key={i}
+                  src={img}
+                  alt="post"
+                  className="h-20 w-20 object-cover rounded cursor-pointer"
+                  onClick={() => setLightbox({ open: true, images: p.images, index: i })}
+                />
+              ))}
+            </div>
           </div>
         ))}
       </div>
