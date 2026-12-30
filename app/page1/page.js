@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 
 export default function Page1() {
   const [text, setText] = useState("");
@@ -62,7 +63,9 @@ export default function Page1() {
 
   return (
     <div className="max-w-2xl mx-auto p-8">
-      <h1 className="text-2xl font-bold mb-6">Primeri rokova i kolokvijuma</h1>
+      <Link href="/" className="inline-block mb-4 text-blue-600 hover:underline">
+        ← Home
+      </Link>
       <form onSubmit={handleSubmit} className="space-y-4 mb-8">
         <textarea
           value={text}
