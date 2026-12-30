@@ -1,6 +1,6 @@
+import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
-
-export async function DELETE(req) {
+import { getRokoviCollection } from "@/lib/mongodb";
   const { searchParams } = new URL(req.url);
   const id = searchParams.get("id");
   const email = searchParams.get("email");
@@ -12,8 +12,6 @@ export async function DELETE(req) {
   await col.deleteOne({ _id: new ObjectId(id) });
   return NextResponse.json({ ok: true });
 }
-import { getRokoviCollection } from "@/lib/mongodb";
-
 export async function GET(req) {
   const { searchParams } = new URL(req.url);
   const email = searchParams.get("email");
