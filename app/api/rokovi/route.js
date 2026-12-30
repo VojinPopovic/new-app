@@ -1,4 +1,17 @@
-import { NextResponse } from "next/server";
+import { ObjectId } from "mongodb";
+
+export async function DELETE(req) {
+  const { searchParams } = new URL(req.url);
+  const id = searchParams.get("id");
+  const email = searchParams.get("email");
+  const col = await getRokoviCollection();
+  const post = await col.findOne({ _id: new ObjectId(id) });
+  if (!post || post.author?.email !== email) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+  await col.deleteOne({ _id: new ObjectId(id) });
+  return NextResponse.json({ ok: true });
+}
 import { getRokoviCollection } from "@/lib/mongodb";
 
 export async function GET(req) {

@@ -45,7 +45,13 @@ export default function Page1() {
     return data.secure_url;
   };
 
-  const handleSubmit = async (e) => {
+  const handleDelete = async (id) => {
+    if (!user) return;
+    await fetch(`/api/rokovi?id=${id}&email=${encodeURIComponent(user.email)}`, {
+      method: "DELETE",
+    });
+    await loadPosts();
+  };
     e.preventDefault();
     if (!text && files.length === 0) return;
     setLoading(true);
@@ -107,6 +113,11 @@ export default function Page1() {
               <div className="flex items-center gap-2 mb-2">
                 <span className="font-semibold">Anonymous</span>
               </div>
+            )}
+            {user?.email === p.author?.email && (
+              <button onClick={() => handleDelete(p._id)} className="text-red-600 text-sm mb-2">
+                Delete
+              </button>
             )}
             {p.text && <p>{p.text}</p>}
             <div className="flex gap-2 mt-2 flex-wrap">
