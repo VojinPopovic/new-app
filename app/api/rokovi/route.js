@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
 import { getRokoviCollection } from "@/lib/mongodb";
 
-export async function GET() {
+export async function GET(req) {
+  const { searchParams } = new URL(req.url);
+  const email = searchParams.get("email");
   const col = await getRokoviCollection();
-  const posts = await col.find({}).sort({ createdAt: -1 }).limit(20).toArray();
+  const query = email ? { "author.email": email } : {};
+  const posts = await col.find(query).sort({ createdAt: -1 }).limit(50).toArray();
   return NextResponse.json(posts);
 }
 
@@ -13,6 +16,7 @@ export async function POST(req) {
   const doc = {
     text: body.text || "",
     images: body.images || [],
+    author: body.author || null,
     createdAt: new Date(),
   };
   const result = await col.insertOne(doc);

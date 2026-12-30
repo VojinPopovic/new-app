@@ -9,6 +9,7 @@ export default function Page1() {
   const [previews, setPreviews] = useState([]);
   const [loading, setLoading] = useState(false);
   const [posts, setPosts] = useState([]);
+  const [user, setUser] = useState(null);
   const [lightbox, setLightbox] = useState({ open: false, images: [], index: 0 });
 
   const loadPosts = async () => {
@@ -18,6 +19,9 @@ export default function Page1() {
   };
 
   useEffect(() => {
+    fetch("/api/auth/session")
+      .then((r) => r.json())
+      .then((d) => setUser(d.user));
     loadPosts();
   }, []);
 
@@ -53,7 +57,7 @@ export default function Page1() {
     await fetch("/api/rokovi", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, images }),
+      body: JSON.stringify({ text, images, author: user ? { name: user.name, email: user.email, picture: user.picture } : null }),
     });
     setText("");
     setFiles([]);
@@ -94,6 +98,12 @@ export default function Page1() {
         <h2 className="text-xl font-bold">Recent posts</h2>
         {posts.map((p) => (
           <div key={p._id} className="border rounded p-4">
+            {p.author && (
+              <Link href={`/profile?email=${encodeURIComponent(p.author.email)}`} className="flex items-center gap-2 mb-2">
+                <img src={p.author.picture || ""} alt="" className="h-8 w-8 rounded-full" />
+                <span className="font-semibold">{p.author.name}</span>
+              </Link>
+            )}
             {p.text && <p>{p.text}</p>}
             <div className="flex gap-2 mt-2 flex-wrap">
               {p.images?.map((img, i) => (
