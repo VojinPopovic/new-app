@@ -9,6 +9,7 @@ export default function Page1() {
   const [previews, setPreviews] = useState([]);
   const [loading, setLoading] = useState(false);
   const [posts, setPosts] = useState([]);
+  const [lightbox, setLightbox] = useState({ open: false, images: [], index: 0 });
 
   const loadPosts = async () => {
     const res = await fetch("/api/rokovi");
@@ -95,11 +96,48 @@ export default function Page1() {
           <div key={p._id} className="border rounded p-4">
             {p.text && <p>{p.text}</p>}
             {p.images?.map((img, i) => (
-              <img key={i} src={img} alt="post" className="mt-2 max-h-64" />
+              <img
+                key={i}
+                src={img}
+                alt="post"
+                className="mt-2 h-20 w-20 object-cover rounded cursor-pointer"
+                onClick={() => setLightbox({ open: true, images: p.images, index: i })}
+              />
             ))}
           </div>
         ))}
       </div>
+      {lightbox.open && (
+        <div
+          className="fixed inset-0 bg-black/80 flex items-center justify-center z-50"
+          onClick={() => setLightbox({ ...lightbox, open: false })}
+        >
+          <button
+            className="absolute left-4 text-white text-3xl"
+            onClick={(e) => {
+              e.stopPropagation();
+              setLightbox((l) => ({ ...l, index: (l.index - 1 + l.images.length) % l.images.length }));
+            }}
+          >
+            ‹
+          </button>
+          <img
+            src={lightbox.images[lightbox.index]}
+            alt="full"
+            className="max-h-[90vh] max-w-[90vw]"
+            onClick={(e) => e.stopPropagation()}
+          />
+          <button
+            className="absolute right-4 text-white text-3xl"
+            onClick={(e) => {
+              e.stopPropagation();
+              setLightbox((l) => ({ ...l, index: (l.index + 1) % l.images.length }));
+            }}
+          >
+            ›
+          </button>
+        </div>
+      )}
     </div>
   );
 }
