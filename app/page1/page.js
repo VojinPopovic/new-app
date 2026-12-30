@@ -1,43 +1,62 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function Page1() {
   const [text, setText] = useState("");
-  const [file, setFile] = useState(null);
-  const [preview, setPreview] = useState(null);
+  const [files, setFiles] = useState([]);
+  const [previews, setPreviews] = useState([]);
   const [loading, setLoading] = useState(false);
   const [posts, setPosts] = useState([]);
 
-  const handleFile = (e) => {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    setFile(f);
-    setPreview(URL.createObjectURL(f));
+  const loadPosts = async () => {
+    const res = await fetch("/api/rokovi");
+    const data = await res.json();
+    setPosts(data);
+  };
+
+  useEffect(() => {
+    loadPosts();
+  }, []);
+
+  const handleFiles = (e) => {
+    const selected = Array.from(e.target.files || []);
+    setFiles(selected);
+    setPreviews(selected.map((f) => URL.createObjectURL(f)));
+  };
+
+  const uploadImage = async (file) => {
+    const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+    const preset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
+    const form = new FormData();
+    form.append("file", file);
+    form.append("upload_preset", preset);
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+      method: "POST",
+      body: form,
+    });
+    const data = await res.json();
+    return data.secure_url;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!text && !file) return;
+    if (!text && files.length === 0) return;
     setLoading(true);
-    let imageUrl = null;
-    if (file) {
-      const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-      const preset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
-      const form = new FormData();
-      form.append("file", file);
-      form.append("upload_preset", preset);
-      const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
-        method: "POST",
-        body: form,
-      });
-      const data = await res.json();
-      imageUrl = data.secure_url;
+    const images = [];
+    for (const f of files) {
+      const url = await uploadImage(f);
+      if (url) images.push(url);
     }
-    setPosts((p) => [{ text, imageUrl, id: Date.now() }, ...p]);
+    await fetch("/api/rokovi", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, images }),
+    });
     setText("");
-    setFile(null);
-    setPreview(null);
+    setFiles([]);
+    setPreviews([]);
+    await loadPosts();
     setLoading(false);
   };
 
@@ -51,8 +70,14 @@ export default function Page1() {
           placeholder="Napiši post..."
           className="w-full border rounded p-2"
         />
-        <input type="file" accept="image/*" onChange={handleFile} />
-        {preview && <img src={preview} alt="preview" className="max-h-40" />}
+        <input type="file" accept="image/*" multiple onChange={handleFiles} />
+        {previews.length > 0 && (
+          <div className="flex gap-2 flex-wrap">
+            {previews.map((p, i) => (
+              <img key={i} src={p} alt="preview" className="max-h-24" />
+            ))}
+          </div>
+        )}
         <button
           type="submit"
           disabled={loading}
@@ -62,10 +87,13 @@ export default function Page1() {
         </button>
       </form>
       <div className="space-y-6">
+        <h2 className="text-xl font-bold">Recent posts</h2>
         {posts.map((p) => (
-          <div key={p.id} className="border rounded p-4">
+          <div key={p._id} className="border rounded p-4">
             {p.text && <p>{p.text}</p>}
-            {p.imageUrl && <img src={p.imageUrl} alt="post" className="mt-2 max-h-64" />}
+            {p.images?.map((img, i) => (
+              <img key={i} src={img} alt="post" className="mt-2 max-h-64" />
+            ))}
           </div>
         ))}
       </div>
