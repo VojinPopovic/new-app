@@ -52,6 +52,7 @@ export default function Page1() {
     });
     await loadPosts();
   };
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!text && files.length === 0) return;
     setLoading(true);
